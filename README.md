@@ -36,17 +36,14 @@ outside it does not work, so the repo must live there:
 ```bash
 mkdir -p ~/edatools/designs
 cd ~/edatools/designs
-git clone <repo-url> protocol-emulator
-cd protocol-emulator
+git clone <repo-url> pe_tc
+cd pe_tc
 ```
-
-If you have already cloned it somewhere else, move it:
-`mv <old-path> ~/edatools/designs/protocol-emulator`.
 
 ### 2. Run the setup script (once)
 
 ```bash
-verification/docker/pe-setup.sh
+./pe-setup.sh
 ```
 
 It does the following and stops with a clear message if something is missing:
@@ -72,8 +69,8 @@ The script is safe to run again: anything that already exists is left alone.
 Common first run on a fresh Ubuntu machine:
 
 ```bash
-verification/docker/pe-setup.sh --install-deps   # then log out and back in
-verification/docker/pe-setup.sh
+pe-setup.sh --install-deps   # then log out and back in
+pe-setup.sh
 ```
 
 ### 3. The image
@@ -92,11 +89,11 @@ echo <token> | docker login ghcr.io -u <github-user> --password-stdin
 ```
 
 **3b. Build (ARM hosts, or to change the image).** First put
-`librelane-get-lib-voltage-gzip.patch` into `verification/docker/patches/`.
+`librelane-get-lib-voltage-gzip.patch` into `patches/`.
 Then, from the repo root:
 
 ```bash
-verification/docker/pe-setup.sh --build
+pe-setup.sh --build
 # same as: docker build -t ghcr.io/siva-21/pe-verif:2026.10 verification/docker
 ```
 
@@ -113,20 +110,20 @@ no personal `.designinit`.
 open joins the same container:
 
 ```bash
-verification/docker/pe-shell.sh
+pe-shell.sh
 ```
 
 **One command:**
 
 ```bash
-verification/docker/pe-shell.sh bash -c 'cd /foss/designs/protocol-emulator && scripts/lint_rtl.sh'
+pe-shell.sh bash -c 'cd /foss/designs/protocol-emulator && scripts/lint_rtl.sh'
 ```
 
 **GUI windows on your own desktop** (KLayout, OpenROAD GUI, GTKWave/Surfer, Xschem):
 
 ```bash
-verification/docker/pe-x.sh               # shell; GUI apps open as local windows
-verification/docker/pe-x.sh klayout       # one GUI command
+pe-x.sh               # shell; GUI apps open as local windows
+pe-x.sh klayout       # one GUI command
 ```
 
 - Linux needs a running X server or Xwayland (any normal desktop session).
@@ -139,9 +136,9 @@ verification/docker/pe-x.sh klayout       # one GUI command
 into `~/edatools/.vnc_password` (`PASSWORD_FILE`, mode 600):
 
 ```bash
-verification/docker/pe-desktop.sh         # start
-verification/docker/pe-desktop.sh url     # login URL (contains the password)
-verification/docker/pe-desktop.sh stop    # stop and remove
+pe-desktop.sh         # start
+pe-desktop.sh url     # login URL (contains the password)
+pe-desktop.sh stop    # stop and remove
 ```
 
 ### 5. Overrides
@@ -150,10 +147,10 @@ Every setting is a variable at the top of each script, and you can override any
 of them from the environment:
 
 ```bash
-DESIGNS=/data/designs verification/docker/pe-shell.sh       # different designs root
-PDK=ihp-sg13g2 verification/docker/pe-shell.sh              # 7-metal SG13G2 instead of CMOS5L
-IMAGE=ghcr.io/siva-21/pe-verif:2026.10-2 verification/docker/pe-desktop.sh
-WEB_PORT=8081 verification/docker/pe-desktop.sh
+DESIGNS=/data/designs pe-shell.sh       # different designs root
+PDK=ihp-sg13g2 pe-shell.sh              # 7-metal SG13G2 instead of CMOS5L
+IMAGE=ghcr.io/siva-21/pe-verif:2026.10-2 pe-desktop.sh
+WEB_PORT=8081 pe-desktop.sh
 ```
 
 If you move `DESIGNS`, pass the same value to `pe-setup.sh` and to all three
@@ -164,7 +161,7 @@ start scripts, or export it in your shell profile.
 | Symptom | Fix |
 |---|---|
 | `permission denied ... /var/run/docker.sock` | `sudo usermod -aG docker $USER`, then log out and back in |
-| `Image ... not found` | `verification/docker/pe-setup.sh` (pulls it) or `docker pull` it |
+| `Image ... not found` | `pe-setup.sh` (pulls it) or `docker pull` it |
 | Files in `/foss/designs` missing in the container | the repo is not under `~/edatools/designs` (step 1) |
 | `A stopped container named ... exists` | `docker rm <name>` (left over by an older script) |
 | `pe-x.sh`: no display / `cannot open display` | start from a desktop session or `ssh -X`. Docker Desktop on Linux also needs `socat` |
