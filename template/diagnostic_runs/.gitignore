@@ -1,0 +1,3 @@
+# Run outputs stay out of git
+*
+!.gitignore
